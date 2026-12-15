@@ -42,7 +42,7 @@ namespace Topic_1_5_Summative
         Rectangle knifeRect;
 
 
-        float fightTimer;
+        double fightTimer;
         bool isTimeStopped;
         float timeStopFlashAlpha;
         Random rng = new Random();
@@ -61,13 +61,13 @@ namespace Topic_1_5_Summative
             _graphics.PreferredBackBufferHeight = window.Height;
             _graphics.ApplyChanges();
 
-            ResetAnimation();
+            ResetAnimation(); //Method
             currentScreen = Screen.Intro;
 
             base.Initialize();
         }
 
-        private void ResetAnimation()
+        private void ResetAnimation() //Method to reset animation
         {
             fightTimer = 0f;
             isTimeStopped = false;
@@ -101,7 +101,7 @@ namespace Topic_1_5_Summative
 
         protected override void Update(GameTime gameTime)
         {
-            if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
+            if (Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
 
             prevMouseState = mouseState;
@@ -111,8 +111,7 @@ namespace Topic_1_5_Summative
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             if (currentScreen == Screen.Intro)
-            {
-                // Subtle idle breathing bob
+            { 
                 int bob = (int)(Math.Sin(gameTime.TotalGameTime.TotalSeconds * 4) * 4);
                 jotaroStandingRect.Y = 320 + bob;
                 dioStandingRect.Y = 320 - bob;
@@ -245,6 +244,8 @@ namespace Topic_1_5_Summative
                 else if (fightTimer < 4.0f)
                 {
                     _spriteBatch.Draw(theWorldandDioTexture, theWorldandDioRect, Color.White);
+
+                    _spriteBatch.Draw(knifeTexture, knifeRect, Color.White);
                 }
                 else if (isTimeStopped)
                 {
