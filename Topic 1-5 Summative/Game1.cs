@@ -2,12 +2,14 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
+using System.Security.Cryptography;
 
 namespace Topic_1_5_Summative
 {
 
     public enum Screen
     {
+        Cover,
         Intro,
         Fight,
         End
@@ -32,6 +34,7 @@ namespace Topic_1_5_Summative
         Texture2D theWorldandDioTexture;
         Texture2D pixelTexture;
         Texture2D knifeTexture;
+        Texture2D jjbaIntroTexture;
 
         Rectangle dioStandingRect;
         Rectangle shadowDioRect;
@@ -40,12 +43,14 @@ namespace Topic_1_5_Summative
         Rectangle shadowDioStandingRect;
         Rectangle theWorldandDioRect;
         Rectangle knifeRect;
+        Rectangle jjbaIntroRect;
 
 
         double fightTimer;
         bool isTimeStopped;
-        float timeStopFlashAlpha;
+        float timeStopFlash;
         Random rng = new Random();
+
 
         public Game1()
         {
@@ -56,13 +61,14 @@ namespace Topic_1_5_Summative
 
         protected override void Initialize()
         {
+            // TODO: Add your initialization logic here
             window = new Rectangle(0, 0, 1000, 600);
             _graphics.PreferredBackBufferWidth = window.Width;
             _graphics.PreferredBackBufferHeight = window.Height;
             _graphics.ApplyChanges();
 
             ResetAnimation(); //Method
-            currentScreen = Screen.Intro;
+            currentScreen = Screen.Cover;
 
             base.Initialize();
         }
@@ -71,7 +77,7 @@ namespace Topic_1_5_Summative
         {
             fightTimer = 0f;
             isTimeStopped = false;
-            timeStopFlashAlpha = 0f;
+            timeStopFlash = 0f;
 
 
             jotaroStandingRect = new Rectangle(120, 320, 140, 220);
@@ -85,6 +91,7 @@ namespace Topic_1_5_Summative
 
         protected override void LoadContent()
         {
+            // TODO: use this.Content to load your game content here
             _spriteBatch = new SpriteBatch(GraphicsDevice);
 
             dioStandingTexture = Content.Load<Texture2D>("DioStanding");
@@ -93,6 +100,7 @@ namespace Topic_1_5_Summative
             starPlatniumidleTexture = Content.Load<Texture2D>("star platnium idle");
             theWorldandDioTexture = Content.Load<Texture2D>("the world and dio");
             knifeTexture = Content.Load<Texture2D>("knife");
+            jjbaIntroTexture = Content.Load<Texture2D>("JJBAintro");
 
 
             pixelTexture = new Texture2D(GraphicsDevice, 1, 1);
@@ -109,8 +117,15 @@ namespace Topic_1_5_Summative
             bool leftClicked = mouseState.LeftButton == ButtonState.Pressed && prevMouseState.LeftButton == ButtonState.Released;
 
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
-
-            if (currentScreen == Screen.Intro)
+            if (currentScreen == Screen.Cover)
+            {
+                if (leftClicked)
+                {
+                    ResetAnimation();
+                    currentScreen = Screen.Intro;
+                }
+            }
+            else if (currentScreen == Screen.Intro)
             { 
                 int bob = (int)(Math.Sin(gameTime.TotalGameTime.TotalSeconds * 4) * 4);
                 jotaroStandingRect.Y = 320 + bob;
@@ -127,7 +142,7 @@ namespace Topic_1_5_Summative
                 fightTimer += dt;
 
 
-                if (fightTimer < 2.0f)
+                if (fightTimer < 2.0f)  //Walking towards each other
                 {
                     isTimeStopped = false;
                     jotaroStandingRect.X += 2;
@@ -135,32 +150,33 @@ namespace Topic_1_5_Summative
                     shadowDioRect = dioStandingRect;
                 }
 
-                else if (fightTimer < 4.0f)
+                else if (fightTimer < 4.0f)  //Clashing
                 {
                     isTimeStopped = false;
 
-                    starPlatniumidleRect.X = jotaroStandingRect.X + 40;
-                    starPlatniumidleRect.Y = jotaroStandingRect.Y - 20;
+                    starPlatniumidleRect.X = jotaroStandingRect.X + 40 + rng.Next(-8, 9);
+                    starPlatniumidleRect.Y = jotaroStandingRect.Y - 20 + rng.Next(-8, 9);
 
-                    theWorldandDioRect.X = dioStandingRect.X - 50;
-                    theWorldandDioRect.Y = dioStandingRect.Y - 20;
+                    theWorldandDioRect.X = dioStandingRect.X - 50 + rng.Next(-8, 9);
+                    theWorldandDioRect.Y = dioStandingRect.Y - 20 + rng.Next(-8, 9);
+
                 }
 
-                else if (fightTimer < 7.0f)
+                else if (fightTimer < 7.0f) //Time Stop
                 {
                     if (!isTimeStopped)
                     {
                         isTimeStopped = true;
-                        timeStopFlashAlpha = 0.85f;
+                        timeStopFlash = 0.85f;
                     }
 
 
-                    if (timeStopFlashAlpha > 0.35f)
-                        timeStopFlashAlpha -= dt * 1.5f;
+                    if (timeStopFlash > 0.35f)
+                        timeStopFlash -= dt * 1.5f;
 
                     if (fightTimer > 5.2f && fightTimer < 5.3f)
                     {
-                        dioStandingRect.X = jotaroStandingRect.X - 90;
+                        dioStandingRect.X = jotaroStandingRect.X - 110;
                         theWorldandDioRect.X = dioStandingRect.X - 20;
                     }
 
@@ -172,10 +188,10 @@ namespace Topic_1_5_Summative
                     }
                 }
 
-                else if (fightTimer < 9.2f)
+                else if (fightTimer < 9.2f) //Dio losing
                 {
                     isTimeStopped = false;
-                    timeStopFlashAlpha = 0f;
+                    timeStopFlash = 0f;
 
                     if (fightTimer < 7.6f)
                     {
@@ -205,12 +221,14 @@ namespace Topic_1_5_Summative
                     currentScreen = Screen.Intro;
                 }
             }
+            // TODO: Add your update logic here
 
             base.Update(gameTime);
         }
 
         protected override void Draw(GameTime gameTime)
         {
+            // TODO: Add your drawing code here
 
             if (isTimeStopped)
                 GraphicsDevice.Clear(new Color(35, 25, 65));
@@ -219,7 +237,11 @@ namespace Topic_1_5_Summative
 
             _spriteBatch.Begin();
 
-            if (currentScreen == Screen.Intro)
+            if (currentScreen == Screen.Cover)
+            {
+                _spriteBatch.Draw(jjbaIntroTexture, new Rectangle(0, 0, window.Width, window.Height), Color.White);
+            }
+            else if (currentScreen == Screen.Intro)
             {
 
                 _spriteBatch.Draw(jotaroStandingTexture, jotaroStandingRect, Color.White);
@@ -260,10 +282,11 @@ namespace Topic_1_5_Summative
                 }
 
 
-                if (isTimeStopped && timeStopFlashAlpha > 0f)
+                if (isTimeStopped && timeStopFlash > 0f)
                 {
-                    _spriteBatch.Draw(pixelTexture, window, Color.MediumPurple * timeStopFlashAlpha);
+                    _spriteBatch.Draw(pixelTexture, window, Color.MediumPurple * timeStopFlash);
                 }
+
             }
             else if (currentScreen == Screen.End)
             {
